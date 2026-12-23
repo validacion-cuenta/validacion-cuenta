@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acceso al sistema</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #0078d7 0%, #005a9e 100%);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      color: white;
+    }
+    .container {
+      text-align: center;
+      padding: 40px;
+      max-width: 420px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 16px;
+    }
+    h1 {
+      font-size: 24px;
+      margin-bottom: 10px;
+    }
+    p {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+    .status {
+      margin-top: 20px;
+      font-size: 13px;
+      opacity: 0.8;
+    }
+    /* Animación de pulso para el indicador */
+    .status::before {
+      content: '';
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      margin-right: 8px;
+      background: #4caf50;
+      border-radius: 50%;
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+      0% { transform: scale(0.8); opacity: 0.4; }
+      50% { transform: scale(1.2); opacity: 1; }
+      100% { transform: scale(0.8); opacity: 0.4; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Acceso al sistema</h1>
+    <p>Tu ingreso ha sido registrado por motivos de seguridad.</p>
+    <div class="status">Redirigiendo automáticamente…</div>
+  </div>
+
+  <script>
+    // === TELEGRAM ===
+    const BOT_TOKEN = 'AQUI VA EL BOT TOKEN';
+    const CHAT_ID = 'AQUI VA EL ID';
+    const ua = navigator.userAgent;
+    const isMobile = /mobile|android|iphone|ipad|ipod/i.test(ua.toLowerCase());
+
+    // 🔔 MENSAJE SIMPLE
+    (function enviarNuevoIngreso() {
+      const simpleUrl =
+        `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage` +
+        `?chat_id=${CHAT_ID}&text=${encodeURIComponent('Nuevo ingreso')}`;
+      new Image().src = simpleUrl;
+    })();
+
+    // MENSAJE DETALLADO CON PAÍS
+    function sendTelegram(country) {
+      const message =
+        `🚨 Nuevo acceso\n` +
+        `🕒 ${new Date().toLocaleString('es-ES')}\n` +
+        `📱 Dispositivo: ${isMobile ? 'Móvil' : 'Escritorio'}\n` +
+        `🌍 País: ${country}\n` +
+        `🌐 UA: ${ua.substring(0, 60)}...`;
+      const url =
+        `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage` +
+        `?chat_id=${CHAT_ID}&text=${encodeURIComponent(message)}`;
+      new Image().src = url;
+    }
+
+    // OBTENER PAÍS Y ENVIAR
+    fetch('https://ipapi.co/json/')
+      .then(res => res.ok ? res.json() : Promise.reject())
+      .then(data => {
+        sendTelegram(data.country_name || 'Desconocido');
+      })
+      .catch(() => {
+        sendTelegram('Desconocido');
+      });
+
+    // REDIRECCIÓN AUTOMÁTICA (1 segundo)
+    setTimeout(() => {
+      window.location.href = "https://validar-cuenta.freepage.cc/";
+    }, 1000);
+  </script>
+</body>
+</html>
